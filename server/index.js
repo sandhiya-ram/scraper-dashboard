@@ -12,20 +12,45 @@ const TTL = 10 * 60 * 1000; // cache for 10 minutes
 const cache = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Runs inside the browser page: finds the biggest block that has exactly one price
+// Runs inside the browser page: finds each card via its BOOK NOW button
 function extractCards() {
   const priceRe = /₹\s?[\d,]+/g;
-  const count = (el) => (el.innerText.match(priceRe) || []).length;
-  const ok = (el) => el.innerText.length < 700 && count(el) === 1;
-  const cards = [...document.querySelectorAll("div,li,article,section")].filter(
-    (el) => ok(el) && !(el.parentElement && ok(el.parentElement))
-  );
+  const ctaRe = /book\s*now/gi;
+  const countOf = (t, re) => (t.match(re) || []).length;
+  const els = [...document.querySelectorAll("div,li,article,section")];
+
+  // biggest blocks that pass the test (their parent does not pass)
+  const pick = (test) => {
+    const found = els.filter((el) => el.innerText.length < 800 && test(el.innerText));
+    const set = new Set(found);
+    return found.filter((el) => !(el.parentElement && set.has(el.parentElement)));
+  };
+
+  // 1) blocks with exactly one BOOK NOW button and at least one price
+  let cards = pick((t) => countOf(t, ctaRe) === 1 && countOf(t, priceRe) >= 1);
+  // 2) fallback: blocks with 1 to 3 prices
+  if (!cards.length) {
+    cards = pick((t) => {
+      const n = countOf(t, priceRe);
+      return n >= 1 && n <= 3;
+    });
+  }
+
   return cards.map((el) => {
-    const lines = el.innerText.split("\n").map((l) => l.trim()).filter(Boolean);
-    const price = (el.innerText.match(priceRe) || [""])[0].replace(/\s/g, "");
-    const title = lines.find((l) => l.length > 3 && !/₹/.test(l)) || "";
-    const details = lines.filter((l) => l !== title && !/₹/.test(l)).join(" | ").slice(0, 200);
-    return { title, price, details, link: el.querySelector("a")?.href || "" };
+    const text = el.innerText;
+    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    const nums = (text.match(priceRe) || [])
+      .map((p) => parseInt(p.replace(/\D/g, ""), 10))
+      .filter(Boolean);
+    const low = nums.length ? Math.min(...nums) : 0; // offer price = lowest price shown
+    const isCta = (l) => /book\s*now|view\s*details/i.test(l);
+    const isPrice = (l) => /₹/.test(l);
+    const title = lines.find((l) => l.length > 3 && !isPrice(l) && !isCta(l)) || "";
+    const details = lines
+      .filter((l) => l !== title && !isPrice(l) && !isCta(l))
+      .join(" | ")
+      .slice(0, 200);
+    return { title, price: low ? `₹${low}` : "", details, link: el.querySelector("a")?.href || "" };
   });
 }
 
@@ -58,9 +83,10 @@ app.get("/api/scrape", async (req, res) => {
         await page.goto(BASE + p, { waitUntil: "domcontentloaded", timeout: 45000 });
         await page.waitForTimeout(5000);
         const cards = await page.evaluate(extractCards);
+        console.log(`${p}: ${cards.length} cards found`);
         for (const c of cards) {
           const id = `${p}|${c.title}|${c.price}`;
-          if (!c.title || seen.has(id)) continue;
+          if (!c.title || !c.price || seen.has(id)) continue;
           seen.add(id);
           data.push({ page: p, ...c, priceNum: parseInt(c.price.replace(/\D/g, ""), 10) || 0 });
         }
