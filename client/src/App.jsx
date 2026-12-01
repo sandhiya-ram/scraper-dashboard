@@ -2,6 +2,10 @@ import { useMemo, useState } from "react";
 import axios from "axios";
 
 const PAGES = ["offers", "chennai", "kochi", "bengaluru", "hyderabad", "bhubaneswar"];
+const COLORS = {
+  offers: "#d6336c", chennai: "#0b7a75", kochi: "#2b6cb0",
+  bengaluru: "#7b3fb5", hyderabad: "#b45309", bhubaneswar: "#2f855a",
+};
 
 // Placeholder rows for demo only. Not real prices.
 const DEMO = [
@@ -12,31 +16,54 @@ const DEMO = [
 ];
 
 const css = `
-.wd{font-family:"Trebuchet MS",Verdana,sans-serif;background:#f6f3ea;color:#1b1f3b;min-height:100vh;margin:0}
+@import url('https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap');
+.wd{--bg:#14143f;--paper:#fff4d6;--ink:#1a1a4a;--yel:#ffd400;--pink:#ff4f7b;--teal:#1fc8b4;
+min-height:100vh;color:#fff;font-family:Nunito,"Trebuchet MS",sans-serif;font-weight:600;
+background:radial-gradient(circle at 15% 5%,#2c2c80 0,transparent 40%),radial-gradient(circle at 90% 0,#4d1f70 0,transparent 35%),var(--bg)}
 .wd *{box-sizing:border-box}
-.wd header{background:#ffd400;padding:20px 28px;border-bottom:4px solid #1b1f3b}
-.wd h1{margin:0;font-size:28px}
-.wd header p{margin:4px 0 0;font-size:14px}
-.wd main{max-width:1100px;margin:0 auto;padding:20px 28px}
+.wd .bulbs{height:16px;background:radial-gradient(circle,var(--yel) 4px,transparent 5px) 0 0/26px 16px repeat-x}
+@media (prefers-reduced-motion:no-preference){.wd .bulbs{animation:tw 1.4s steps(2) infinite}}
+@keyframes tw{50%{background-position:13px 0}}
+.wd header{text-align:center;padding:26px 20px 18px}
+.wd h1{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:clamp(28px,6vw,52px);margin:0;color:var(--yel);text-shadow:3px 3px 0 var(--pink);letter-spacing:1px}
+.wd header p{margin:10px 0 0;opacity:.85}
+.wd main{max-width:1100px;margin:0 auto;padding:20px 22px 48px}
 .wd .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
-.wd label.chip{border:2px solid #1b1f3b;border-radius:20px;padding:5px 12px;cursor:pointer;font-size:14px;background:#fff}
-.wd label.chip.on{background:#1b1f3b;color:#fff}
-.wd label.chip input{display:none}
-.wd button,.wd input[type=text],.wd select{font:inherit;padding:8px 14px;border:2px solid #1b1f3b;border-radius:6px;background:#fff;color:#1b1f3b}
-.wd button.go{background:#1b1f3b;color:#fff;cursor:pointer}
-.wd button:disabled{opacity:.5;cursor:wait}
-.wd button:focus-visible,.wd select:focus-visible,.wd input:focus-visible{outline:3px solid #ffd400;outline-offset:2px}
-.wd .stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
-.wd .stat{background:#fff;border:2px solid #1b1f3b;border-radius:6px;padding:10px 16px;min-width:140px}
-.wd .stat b{display:block;font-size:22px}
-.wd .note{padding:10px 14px;border-left:5px solid #1b1f3b;background:#fff;margin-bottom:12px;font-size:14px}
-.wd .err{border-color:#c0392b;color:#c0392b}
-.wd .scroll{overflow-x:auto}
-.wd table{width:100%;border-collapse:collapse;background:#fff}
-.wd th,.wd td{text-align:left;padding:10px 12px;border-bottom:1px solid #ddd;font-size:14px;vertical-align:top}
-.wd th{background:#1b1f3b;color:#fff}
-.wd td.p{font-weight:bold;white-space:nowrap}
-.wd a{color:#1b1f3b}
+.wd label.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.06);cursor:pointer;text-transform:capitalize}
+.wd label.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.3)}
+.wd label.chip.on{border-color:var(--yel);background:rgba(255,212,0,.15);color:var(--yel)}
+.wd label.chip.on::before{background:var(--yel);box-shadow:0 0 8px var(--yel)}
+.wd label.chip input{position:absolute;opacity:0;pointer-events:none}
+.wd label.chip:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.wd button,.wd select,.wd input[type=text]{font:inherit;font-weight:800;padding:10px 16px;border-radius:10px;border:2px solid var(--yel);background:transparent;color:#fff}
+.wd select option{color:#000}
+.wd input::placeholder{color:rgba(255,255,255,.65)}
+.wd button{cursor:pointer}
+.wd button.go{background:var(--yel);color:var(--ink);box-shadow:0 4px 0 var(--pink)}
+.wd button.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--pink)}
+.wd button:disabled{opacity:.55;cursor:wait}
+.wd button:focus-visible,.wd select:focus-visible,.wd input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.wd .note{padding:10px 14px;border-radius:10px;background:rgba(31,200,180,.15);border:1px solid var(--teal);margin:0 0 14px}
+.wd .err{background:rgba(255,79,123,.18);border-color:var(--pink)}
+.wd .stats{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 18px}
+.wd .stat{flex:1;min-width:140px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.2);border-radius:16px;padding:12px 18px}
+.wd .stat span{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8}
+.wd .stat b{display:block;font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:30px;color:var(--teal)}
+.wd .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:22px}
+.wd .tk{position:relative;display:grid;grid-template-columns:1fr 118px;background:var(--paper);color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.28)}
+.wd .tk::before,.wd .tk::after{content:"";position:absolute;right:107px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.wd .tk::before{top:-11px}
+.wd .tk::after{bottom:-11px}
+.wd .main2{padding:16px 14px 16px 18px}
+.wd .pk{display:inline-block;padding:3px 10px;border-radius:6px;font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fff}
+.wd .main2 h3{margin:10px 0 6px;font-size:19px;line-height:1.2}
+.wd .main2 p{margin:0;font-size:13px;opacity:.75}
+.wd .stub{border-left:3px dashed #c9b27a;background:#ffe9a8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;text-align:center}
+.wd .stub small{font-size:10px;letter-spacing:2px;font-weight:800}
+.wd .stub b{font-family:Bungee,Impact,sans-serif;font-weight:400;font-size:24px}
+.wd .stub a{margin-top:6px;background:var(--ink);color:#fff;text-decoration:none;font-size:12px;padding:5px 12px;border-radius:6px}
+.wd .stub a:focus-visible{outline:3px solid var(--pink)}
+.wd .empty{border:3px dashed rgba(255,255,255,.35);border-radius:16px;padding:44px 20px;text-align:center;font-size:18px}
 `;
 
 export default function App() {
@@ -52,7 +79,7 @@ export default function App() {
     setSelected((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]));
 
   const scrape = async (refresh = false) => {
-    if (!selected.length) return setError("Select at least one page to scrape.");
+    if (!selected.length) return setError("Select at least one park or page first.");
     setLoading(true);
     setError("");
     try {
@@ -66,7 +93,7 @@ export default function App() {
           (data.cached ? " (cached)" : "")
       );
       if (!data.data.length)
-        setError("The pages loaded but no priced items were found. The site layout may differ; check the server terminal.");
+        setError("The pages loaded but no items were found. Check the server terminal.");
     } catch (e) {
       setError(e.response?.data?.error || "Could not reach the backend. Is `node index.js` running?");
     }
@@ -106,12 +133,14 @@ export default function App() {
   return (
     <div className="wd">
       <style>{css}</style>
+      <div className="bulbs" />
       <header>
-        <h1>Wonderla Ticket Dashboard</h1>
-        <p>Public ticket and offer listings, collected from wonderla.com</p>
+        <h1>🎡 Wonderla Ticket Booth</h1>
+        <p>Public tickets and offers, scraped live from wonderla.com</p>
       </header>
+      <div className="bulbs" />
       <main>
-        <div className="bar">
+        <div className="bar" style={{ marginTop: 8 }}>
           {PAGES.map((p) => (
             <label key={p} className={`chip ${selected.includes(p) ? "on" : ""}`}>
               <input type="checkbox" checked={selected.includes(p)} onChange={() => toggle(p)} />
@@ -121,7 +150,7 @@ export default function App() {
         </div>
         <div className="bar">
           <button className="go" onClick={() => scrape(false)} disabled={loading}>
-            {loading ? "Scraping, please wait..." : "Scrape selected pages"}
+            {loading ? "Printing tickets…" : "Scrape selected pages"}
           </button>
           <button onClick={() => scrape(true)} disabled={loading}>Refresh (skip cache)</button>
           <button onClick={loadDemo} disabled={loading}>Load demo data</button>
@@ -130,12 +159,14 @@ export default function App() {
         {meta && <div className="note">{meta}</div>}
         {error && <div className="note err">{error}</div>}
 
-        {rows.length > 0 && (
+        {rows.length === 0 ? (
+          <div className="empty">🎟️ Pick your parks, then press <b>Scrape</b> to print the tickets.</div>
+        ) : (
           <>
             <div className="stats">
-              <div className="stat">Items<b>{view.length}</b></div>
-              <div className="stat">Cheapest<b>{cheapest ? `₹${cheapest}` : "-"}</b></div>
-              <div className="stat">Average<b>{average ? `₹${average}` : "-"}</b></div>
+              <div className="stat"><span>Tickets</span><b>{view.length}</b></div>
+              <div className="stat"><span>Cheapest</span><b>{cheapest ? `₹${cheapest}` : "-"}</b></div>
+              <div className="stat"><span>Average</span><b>{average ? `₹${average}` : "-"}</b></div>
             </div>
             <div className="bar">
               <input type="text" placeholder="Search tickets or offers" value={q} onChange={(e) => setQ(e.target.value)} />
@@ -146,23 +177,21 @@ export default function App() {
               </select>
               <button onClick={exportCsv}>Export CSV</button>
             </div>
-            <div className="scroll">
-              <table>
-                <thead>
-                  <tr><th>Park / page</th><th>Name</th><th>Price</th><th>Details</th><th>Link</th></tr>
-                </thead>
-                <tbody>
-                  {view.map((r, i) => (
-                    <tr key={i}>
-                      <td>{r.page}</td>
-                      <td>{r.title}</td>
-                      <td className="p">{r.price}</td>
-                      <td>{r.details}</td>
-                      <td>{r.link ? <a href={r.link} target="_blank" rel="noreferrer">Open</a> : "-"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="grid">
+              {view.map((r, i) => (
+                <div className="tk" key={i}>
+                  <div className="main2">
+                    <span className="pk" style={{ background: COLORS[r.page] || "#444" }}>{r.page}</span>
+                    <h3>{r.title}</h3>
+                    {r.details && <p>{r.details}</p>}
+                  </div>
+                  <div className="stub">
+                    <small>ADMIT ONE</small>
+                    <b>{r.price}</b>
+                    {r.link && <a href={r.link} target="_blank" rel="noreferrer">Open</a>}
+                  </div>
+                </div>
+              ))}
             </div>
           </>
         )}
