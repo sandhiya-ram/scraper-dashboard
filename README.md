@@ -1,0 +1,47 @@
+# Wonderla Ticket Dashboard
+
+A web scraping tool that collects public ticket and offer listings from [wonderla.com](https://www.wonderla.com) and shows them on a React dashboard. Built as a task for a V2Code internship.
+
+## Features
+- Choose which pages to scrape: offers, Chennai, Kochi, Bengaluru, Hyderabad, Bhubaneswar
+- Search, sort by price, and summary cards (item count, cheapest, average price)
+- Export the table to CSV
+- Demo mode with placeholder data
+- 10-minute cache so the site is not requested repeatedly
+
+## Tech stack
+- **Frontend:** React (Vite), Axios
+- **Backend:** Node.js, Express, CORS
+- **Scraping:** Playwright (headless Chromium)
+
+## How it works
+1. The React dashboard sends a request to the Express server (`/api/scrape`).
+2. The server opens the public Wonderla pages in a headless browser, waits for the content to load, and finds blocks that contain a price.
+3. The server returns the name, price, details and link of each item, and the dashboard displays them.
+
+## Run locally
+Requires Node.js.
+
+```bash
+# Terminal 1: backend
+cd server
+npm install
+npx playwright install chromium
+node index.js
+
+# Terminal 2: frontend
+cd client
+npm install
+npm run dev
+```
+Open http://localhost:5173
+
+## Responsible scraping
+- Only public pages are visited, from a fixed allow-list.
+- No login, OTP or payment flows are automated.
+- Wonderla's `robots.txt` disallows `/api/*` and `*.json`, so those URLs are never requested directly.
+- Requests are spaced out and cached.
+- For learning purposes only.
+
+## Screenshots
+(Add screenshots of the dashboard here)
