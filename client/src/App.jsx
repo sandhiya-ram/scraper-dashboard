@@ -74,6 +74,7 @@ export default function App() {
   const [error, setError] = useState("");
   const [q, setQ] = useState("");
   const [sort, setSort] = useState("none");
+  const [log, setLog] = useState([]);
 
   const toggle = (p) =>
     setSelected((s) => (s.includes(p) ? s.filter((x) => x !== p) : [...s, p]));
@@ -88,6 +89,7 @@ export default function App() {
         timeout: 180000,
       });
       setRows(data.data);
+      setLog(data.log || []);
       setMeta(
         `Live data from wonderla.com, scraped ${new Date(data.scrapedAt).toLocaleTimeString()}` +
           (data.cached ? " (cached)" : "")
@@ -158,6 +160,12 @@ export default function App() {
 
         {meta && <div className="note">{meta}</div>}
         {error && <div className="note err">{error}</div>}
+                {log.length > 0 && (
+          <details className="note">
+            <summary>Scrape log (tap to open)</summary>
+            <pre style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{log.join("\n")}</pre>
+          </details>
+        )}
 
         {rows.length === 0 ? (
           <div className="empty">🎟️ Pick your parks, then press <b>Scrape</b> to print the tickets.</div>
