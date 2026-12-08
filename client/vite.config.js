@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
-  base: '/scraper-dashboard/',
+  base: '/',
   build: {
     outDir: '../docs',
     emptyOutDir: true,
