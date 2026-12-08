@@ -45,4 +45,5 @@ Demo video: https://drive.google.com/file/d/1L2LBdGAlRk5-jjJfWUyU0PKybBFgyoQk/vi
 - For learning purposes only.
 
 ## Screenshots
-(Add screenshots of the dashboard here)
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 120301" src="https://github.com/user-attachments/assets/e4ddea40-45fb-4388-adb0-0d8d80e5597b" />
+
