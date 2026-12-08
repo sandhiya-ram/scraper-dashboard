@@ -46,4 +46,14 @@ Demo video: https://drive.google.com/file/d/1L2LBdGAlRk5-jjJfWUyU0PKybBFgyoQk/vi
 
 ## Screenshots
 <img width="1920" height="1080" alt="Screenshot 2026-12-08 120301" src="https://github.com/user-attachments/assets/e4ddea40-45fb-4388-adb0-0d8d80e5597b" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 122738" src="https://github.com/user-attachments/assets/793500a6-4ca5-462f-a0bc-546c38f12f74" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 122817" src="https://github.com/user-attachments/assets/42f511e5-2694-412c-9c78-058216fd6e18" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 122840" src="https://github.com/user-attachments/assets/e40d6bc4-afa5-4ca2-b1d2-f84fa03f7377" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 122931" src="https://github.com/user-attachments/assets/edf23487-7437-4be8-abd6-b6ebc89888c4" />
+<img width="1920" height="1080" alt="Screenshot 2026-12-08 123027" src="https://github.com/user-attachments/assets/55416ac5-9fe5-4e42-b6e8-47360e0b9c59" />
+
+
+
+
+
 
