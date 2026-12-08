@@ -22,7 +22,7 @@ const ALLOWED = ["offers", "chennai", "kochi", "bengaluru", "hyderabad", "bhuban
 const MAX_OFFERS = 15;                      // offer pages opened per listing page
 const CACHE_MS = 10 * 60 * 1000;            // reuse results for 10 minutes
 const SNAPSHOT = path.join(__dirname, "../client/public/data/latest.json");
-const DIST = path.join(__dirname, "../client/dist");
+const DIST = path.join(__dirname, "../client/docs");
 const cache = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const toNum = (p) => Math.round(parseFloat(String(p).replace(/[^\d.]/g, ""))) || 0;
