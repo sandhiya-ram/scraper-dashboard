@@ -20,21 +20,22 @@ A web scraping tool that collects public ticket and offer listings from [wonderl
 3. The server returns the name, price, details and link of each item, and the dashboard displays them.
 
 ## Run locally
-Requires Node.js.
+Requires Node.js. Run these on your own computer (the dashboard cannot be opened from GitHub).
 
 ```bash
-# Terminal 1: backend
-cd server
+cd client
+npm install
+npm run build
+
+cd ../server
 npm install
 npx playwright install chromium
 node index.js
-
-# Terminal 2: frontend
-cd client
-npm install
-npm run dev
 ```
-Open http://localhost:5173
+Then open `http://localhost:5000` in your browser. It only works while the server is running.
+
+## Demo
+Demo video: PASTE_YOUR_VIDEO_LINK_HERE
 
 ## Responsible scraping
 - Only public pages are visited, from a fixed allow-list.
