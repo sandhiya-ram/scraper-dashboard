@@ -35,7 +35,7 @@ node index.js
 Then open `http://localhost:5000` in your browser. It only works while the server is running.
 
 ## Demo
-Demo video: PASTE_YOUR_VIDEO_LINK_HERE
+Demo video: https://drive.google.com/file/d/1L2LBdGAlRk5-jjJfWUyU0PKybBFgyoQk/view?usp=drivesdk
 
 ## Responsible scraping
 - Only public pages are visited, from a fixed allow-list.
